@@ -1,0 +1,1258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BADUGU PRAHARSHA — Video Editor & VFX Artist</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --gold: #D4A847;
+    --gold-dim: #8A6A20;
+    --red: #C0392B;
+    --white: #F0EDE6;
+    --off-white: #B8B2A8;
+    --bg: #080706;
+    --bg2: #0F0E0C;
+    --bg3: #161412;
+    --border: rgba(212,168,71,0.18);
+    --font-display: 'Bebas Neue', sans-serif;
+    --font-body: 'DM Sans', sans-serif;
+    --font-mono: 'Space Mono', monospace;
+  }
+
+  html { scroll-behavior: smooth; }
+  body { background: var(--bg); color: var(--white); font-family: var(--font-body); overflow-x: hidden; cursor: none; }
+
+  /* CURSOR */
+  .cursor { position: fixed; width: 10px; height: 10px; background: var(--gold); border-radius: 50%; pointer-events: none; z-index: 9999; transform: translate(-50%,-50%); transition: width .15s, height .15s; }
+  .cursor-ring { position: fixed; width: 32px; height: 32px; border: 1px solid rgba(212,168,71,0.5); border-radius: 50%; pointer-events: none; z-index: 9998; transform: translate(-50%,-50%); transition: width .2s, height .2s; }
+  .cursor.hover { width: 5px; height: 5px; }
+  .cursor-ring.hover { width: 48px; height: 48px; border-color: var(--gold); }
+
+  /* SCROLLBAR */
+  ::-webkit-scrollbar { width: 3px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--gold-dim); }
+
+  /* NAV */
+  nav { position: fixed; top: 0; left: 0; right: 0; z-index: 100; display: flex; justify-content: space-between; align-items: center; padding: 22px 60px; }
+  nav::before { content: ''; position: absolute; inset: 0; background: linear-gradient(to bottom, rgba(8,7,6,0.95) 0%, transparent 100%); pointer-events: none; }
+  .nav-logo { font-family: var(--font-display); font-size: 20px; letter-spacing: 4px; color: var(--white); text-decoration: none; position: relative; }
+  .nav-logo span { color: var(--gold); }
+  .nav-links { display: flex; gap: 36px; list-style: none; position: relative; }
+  .nav-links a { font-family: var(--font-mono); font-size: 10px; letter-spacing: 2px; text-transform: uppercase; color: var(--off-white); text-decoration: none; transition: color .2s; }
+  .nav-links a:hover { color: var(--gold); }
+  .nav-cta { position: relative; font-family: var(--font-mono); font-size: 10px; letter-spacing: 2px; text-transform: uppercase; color: var(--gold); text-decoration: none; border: 1px solid var(--gold); padding: 9px 20px; transition: background .2s, color .2s; }
+  .nav-cta:hover { background: var(--gold); color: var(--bg); }
+
+  /* ═══════════ HERO ═══════════ */
+  #hero {
+    position: relative;
+    height: 100vh;
+    display: flex;
+    align-items: center;
+    padding: 0 60px;
+    overflow: hidden;
+  }
+  .hero-bg {
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse 55% 60% at 75% 45%, rgba(192,57,43,0.14) 0%, transparent 65%),
+                radial-gradient(ellipse 35% 50% at 20% 65%, rgba(212,168,71,0.06) 0%, transparent 55%);
+  }
+  .hero-grid {
+    position: absolute; inset: 0;
+    background-image: linear-gradient(rgba(212,168,71,0.035) 1px, transparent 1px),
+                      linear-gradient(90deg, rgba(212,168,71,0.035) 1px, transparent 1px);
+    background-size: 60px 60px;
+    mask-image: radial-gradient(ellipse 80% 80% at 50% 50%, black 40%, transparent 100%);
+  }
+  .hero-noise {
+    position: absolute; inset: 0; opacity: 0.025;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    background-size: 150px;
+  }
+  .hero-number {
+    position: absolute; top: 50%; left: 50px; transform: translateY(-50%);
+    font-family: var(--font-display); font-size: clamp(140px, 18vw, 280px);
+    color: rgba(212,168,71,0.03); letter-spacing: -10px; line-height: 1;
+    user-select: none; pointer-events: none;
+  }
+
+  /* Split layout */
+  .hero-split {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 40px; align-items: center;
+    width: 100%; position: relative; z-index: 2; padding-top: 60px;
+  }
+
+  /* Left */
+  .hero-content {}
+  .hero-tag {
+    font-family: var(--font-mono); font-size: 10px; letter-spacing: 4px;
+    text-transform: uppercase; color: var(--gold);
+    display: flex; align-items: center; gap: 12px; margin-bottom: 18px;
+  }
+  .hero-title {
+    font-family: var(--font-display);
+    font-size: clamp(52px, 7.5vw, 120px);
+    line-height: 0.88; letter-spacing: 2px; text-transform: uppercase;
+  }
+  .hero-title .outline { color: transparent; -webkit-text-stroke: 1px rgba(240,237,230,0.22); }
+  .hero-title .gold { color: var(--gold); }
+  .hero-desc {
+    margin-top: 24px; font-size: 13.5px; line-height: 1.75;
+    color: var(--off-white); max-width: 380px; font-weight: 300;
+  }
+  .avail-badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-family: var(--font-mono); font-size: 10px; letter-spacing: 2px;
+    color: #4ade80; text-transform: uppercase; margin-top: 14px;
+  }
+  .avail-dot { width: 7px; height: 7px; background: #4ade80; border-radius: 50%; animation: pulse-dot 1.5s ease-in-out infinite; }
+  @keyframes pulse-dot { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:0.5;transform:scale(0.7)} }
+  .hero-stats { display: flex; gap: 40px; margin-top: 32px; }
+  .stat-num { font-family: var(--font-display); font-size: 38px; color: var(--white); line-height: 1; }
+  .stat-num span { color: var(--gold); font-size: 24px; }
+  .stat-label { font-family: var(--font-mono); font-size: 9px; letter-spacing: 2px; text-transform: uppercase; color: var(--off-white); margin-top: 4px; }
+
+  /* Right — Hero Visual */
+  .hero-visual { position: relative; display: flex; justify-content: center; align-items: center; height: 520px; }
+
+  /* floating frame */
+  .hero-photo-wrap {
+    position: relative; width: 300px; height: 400px;
+    animation: float 6s ease-in-out infinite;
+  }
+  @keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-14px)} }
+
+  .hero-photo-frame {
+    width: 100%; height: 100%;
+    border: 1px solid rgba(212,168,71,0.35);
+    overflow: hidden; position: relative;
+  }
+  .hero-photo-frame img {
+    width: 100%; height: 100%; object-fit: cover; display: block;
+    filter: grayscale(20%) contrast(1.05);
+    transition: filter .4s;
+  }
+  .hero-photo-frame:hover img { filter: grayscale(0%) contrast(1.1); }
+
+  /* Scanline overlay on photo */
+  .hero-photo-frame::before {
+    content: ''; position: absolute; inset: 0; z-index: 2; pointer-events: none;
+    background: repeating-linear-gradient(0deg, rgba(0,0,0,0.07) 0px, rgba(0,0,0,0.07) 1px, transparent 1px, transparent 3px);
+  }
+  /* Gold corner accents */
+  .hero-photo-frame::after {
+    content: ''; position: absolute; inset: 0; z-index: 3; pointer-events: none;
+    background:
+      linear-gradient(var(--gold),var(--gold)) top left / 24px 2px no-repeat,
+      linear-gradient(var(--gold),var(--gold)) top left / 2px 24px no-repeat,
+      linear-gradient(var(--gold),var(--gold)) bottom right / 24px 2px no-repeat,
+      linear-gradient(var(--gold),var(--gold)) bottom right / 2px 24px no-repeat;
+  }
+
+  /* Decorative orbiting ring */
+  .hero-ring {
+    position: absolute; width: 380px; height: 380px;
+    border: 1px dashed rgba(212,168,71,0.12); border-radius: 50%;
+    top: 50%; left: 50%; transform: translate(-50%,-50%);
+    animation: spin-ring 30s linear infinite;
+  }
+  @keyframes spin-ring { 0%{transform:translate(-50%,-50%) rotate(0deg)} 100%{transform:translate(-50%,-50%) rotate(360deg)} }
+
+  .hero-ring-2 {
+    position: absolute; width: 460px; height: 460px;
+    border: 1px dashed rgba(212,168,71,0.06); border-radius: 50%;
+    top: 50%; left: 50%; transform: translate(-50%,-50%);
+    animation: spin-ring 50s linear infinite reverse;
+  }
+
+  /* Floating tech badges around photo */
+  .tech-badge {
+    position: absolute; background: rgba(15,14,12,0.9);
+    border: 1px solid var(--border); padding: 8px 14px;
+    font-family: var(--font-mono); font-size: 9px; letter-spacing: 1.5px;
+    color: var(--gold); text-transform: uppercase;
+    backdrop-filter: blur(8px);
+    animation: badge-float 4s ease-in-out infinite;
+  }
+  .tech-badge.b1 { top: 30px; left: -70px; animation-delay: 0s; }
+  .tech-badge.b2 { top: 45%; right: -75px; animation-delay: 1.2s; }
+  .tech-badge.b3 { bottom: 60px; left: -55px; animation-delay: 0.6s; }
+  .tech-badge.b4 { bottom: 20px; right: -60px; animation-delay: 1.8s; }
+  @keyframes badge-float {
+    0%,100%{transform:translateY(0)} 50%{transform:translateY(-7px)}
+  }
+  .tech-badge svg { width:12px;height:12px;stroke:var(--gold);fill:none;margin-right:6px;vertical-align:middle; }
+
+  /* Glowing orb behind photo */
+  .hero-glow {
+    position: absolute; width: 280px; height: 280px;
+    background: radial-gradient(circle, rgba(192,57,43,0.2) 0%, transparent 70%);
+    top:50%;left:50%;transform:translate(-50%,-50%);
+    pointer-events:none; animation: glow-pulse 3s ease-in-out infinite;
+  }
+  @keyframes glow-pulse { 0%,100%{opacity:0.6;transform:translate(-50%,-50%) scale(1)} 50%{opacity:1;transform:translate(-50%,-50%) scale(1.1)} }
+
+  /* Corner tag */
+  .hero-corner-tag {
+    position: absolute; top: -10px; right: -10px; z-index: 4;
+    background: var(--gold); color: var(--bg);
+    font-family: var(--font-display); font-size: 12px; letter-spacing: 2px;
+    padding: 8px 12px;
+  }
+
+  .hero-scroll { position: absolute; bottom: 32px; right: 60px; font-family: var(--font-mono); font-size: 10px; letter-spacing: 2px; color: var(--off-white); writing-mode: vertical-rl; transform: rotate(180deg); animation: bounce 2s ease-in-out infinite; }
+  @keyframes bounce { 0%,100%{transform:rotate(180deg) translateY(0)} 50%{transform:rotate(180deg) translateY(-6px)} }
+
+  /* ═══════════ SHARED ═══════════ */
+  .section-label { font-family: var(--font-mono); font-size: 10px; letter-spacing: 3px; text-transform: uppercase; color: var(--gold); margin-bottom: 16px; display: flex; align-items: center; gap: 12px; }
+  .section-label::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+  .section-title { font-family: var(--font-display); font-size: clamp(38px, 5vw, 72px); line-height: 0.92; letter-spacing: 1px; text-transform: uppercase; }
+
+  /* ═══════════ ABOUT ═══════════ */
+  #about { padding: 100px 60px; background: var(--bg2); }
+  .about-inner { display: grid; grid-template-columns: 1fr 1.1fr; gap: 80px; align-items: start; margin-top: 50px; }
+  .about-left {}
+  .about-text p { font-size: 14px; line-height: 1.85; color: var(--off-white); font-weight: 300; margin-top: 20px; }
+  .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 32px; }
+  .info-item { padding: 12px 14px; border: 1px solid var(--border); background: var(--bg); transition: border-color .2s; }
+  .info-item:hover { border-color: rgba(212,168,71,0.4); }
+  .info-label { font-family: var(--font-mono); font-size: 9px; letter-spacing: 2px; text-transform: uppercase; color: var(--gold); margin-bottom: 3px; }
+  .info-value { font-size: 12.5px; color: var(--white); font-weight: 400; }
+
+  /* About Right — Visual Showcase */
+  .about-right {}
+  .about-visual-header { font-family: var(--font-mono); font-size: 9px; letter-spacing: 2px; color: var(--off-white); text-transform: uppercase; margin-bottom: 16px; }
+  .about-stat-block { display: grid; grid-template-columns: repeat(3,1fr); gap: 1px; background: var(--border); border: 1px solid var(--border); }
+  .about-stat { background: var(--bg3); padding: 24px 20px; text-align: center; }
+  .about-stat-num { font-family: var(--font-display); font-size: 44px; color: var(--gold); line-height: 1; }
+  .about-stat-label { font-family: var(--font-mono); font-size: 9px; letter-spacing: 1.5px; color: var(--off-white); text-transform: uppercase; margin-top: 5px; }
+  .about-tools-section { margin-top: 20px; }
+  .about-tools-label { font-family: var(--font-mono); font-size: 9px; letter-spacing: 2px; color: var(--off-white); text-transform: uppercase; margin-bottom: 12px; }
+  .tool-pills { display: flex; flex-wrap: wrap; gap: 8px; }
+  .tool-pill { font-family: var(--font-mono); font-size: 9px; letter-spacing: 1px; color: var(--gold); border: 1px solid rgba(212,168,71,0.3); padding: 5px 12px; text-transform: uppercase; transition: background .2s, color .2s; }
+  .tool-pill:hover { background: var(--gold); color: var(--bg); }
+  .about-philosophy { margin-top: 20px; padding: 22px 24px; border: 1px solid var(--border); border-left: 3px solid var(--gold); background: var(--bg); }
+  .about-philosophy-label { font-family: var(--font-mono); font-size: 9px; letter-spacing: 2px; color: var(--gold); text-transform: uppercase; margin-bottom: 8px; }
+  .about-philosophy p { font-size: 13px; line-height: 1.7; color: var(--off-white); font-weight: 300; font-style: italic; }
+
+  /* ═══════════ SKILLS ═══════════ */
+  #skills { padding: 100px 60px; background: var(--bg); }
+  .skills-layout { display: grid; grid-template-columns: 1fr 2fr; gap: 60px; margin-top: 50px; }
+  .skills-intro { }
+  .skills-intro p { font-size: 13.5px; line-height: 1.8; color: var(--off-white); font-weight: 300; margin-top: 16px; }
+  .skill-categories { display: flex; flex-direction: column; gap: 10px; margin-top: 24px; }
+  .skill-cat-tab { padding: 10px 16px; border: 1px solid var(--border); font-family: var(--font-mono); font-size: 9px; letter-spacing: 2px; text-transform: uppercase; color: var(--off-white); cursor: pointer; transition: all .2s; background: transparent; text-align: left; }
+  .skill-cat-tab.active, .skill-cat-tab:hover { border-color: var(--gold); color: var(--gold); background: rgba(212,168,71,0.04); }
+
+  .skills-right { }
+  .skills-category-block { display: none; }
+  .skills-category-block.active { display: block; }
+  .skills-cat-title { font-family: var(--font-display); font-size: 28px; letter-spacing: 2px; text-transform: uppercase; color: var(--white); margin-bottom: 20px; }
+  .skills-cat-title span { color: var(--gold); }
+  .skill-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .skill-card { padding: 20px 18px; border: 1px solid var(--border); background: var(--bg3); position: relative; overflow: hidden; transition: border-color .2s; }
+  .skill-card::before { content: ''; position: absolute; bottom: 0; left: 0; height: 2px; background: var(--gold); width: 0; transition: width .3s ease; }
+  .skill-card:hover::before { width: 100%; }
+  .skill-card:hover { border-color: rgba(212,168,71,0.35); }
+  .skill-card-name { font-family: var(--font-mono); font-size: 11px; letter-spacing: 1px; color: var(--white); display: block; margin-bottom: 4px; }
+  .skill-card-cat { font-size: 11px; color: var(--off-white); margin-bottom: 10px; }
+  .skill-bar-wrap { height: 2px; background: rgba(212,168,71,0.1); }
+  .skill-bar { height: 100%; background: linear-gradient(90deg, var(--gold-dim), var(--gold)); transition: width .6s ease; }
+  .skill-level { font-family: var(--font-mono); font-size: 9px; color: var(--gold); margin-top: 5px; }
+
+  /* ═══════════ WORK ═══════════ */
+  #work { padding: 100px 60px; background: var(--bg2); }
+  .work-header { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 50px; }
+  .work-filter { display: flex; gap: 8px; }
+  .work-filter-btn { font-family: var(--font-mono); font-size: 9px; letter-spacing: 2px; text-transform: uppercase; padding: 7px 16px; border: 1px solid var(--border); background: transparent; color: var(--off-white); cursor: pointer; transition: all .2s; }
+  .work-filter-btn.active, .work-filter-btn:hover { border-color: var(--gold); color: var(--gold); background: rgba(212,168,71,0.04); }
+  .work-highlight { color: var(--gold); }
+
+  .work-bento { display: grid; grid-template-columns: repeat(12, 1fr); grid-template-rows: auto; gap: 12px; }
+
+  .work-item { position: relative; overflow: hidden; border: 1px solid var(--border); background: var(--bg3); cursor: pointer; transition: border-color .2s; display: block; }
+  .work-item:hover { border-color: rgba(212,168,71,0.45); }
+
+  /* Bento layout */
+  .work-item.w-large { grid-column: span 7; grid-row: span 2; height: 420px; }
+  .work-item.w-tall { grid-column: span 5; grid-row: span 2; height: 420px; }
+  .work-item.w-mid { grid-column: span 4; height: 200px; }
+  .work-item.w-span4 { grid-column: span 4; height: 200px; }
+  .work-item.w-mid2 { grid-column: span 4; height: 200px; }
+  .work-item.w-wide { grid-column: span 12; height: 180px; }
+
+  .work-item img, .work-item video { width:100%; height:100%; object-fit:cover; transition: transform .5s ease, filter .5s ease; filter: grayscale(15%); display: block; }
+  .work-item:hover img, .work-item:hover video { transform: scale(1.04); filter: grayscale(0%); }
+
+  .work-item-overlay {
+    position: absolute; inset: 0; background: linear-gradient(to top, rgba(8,7,6,0.9) 0%, rgba(8,7,6,0.2) 50%, transparent 100%);
+    display: flex; flex-direction: column; justify-content: flex-end; padding: 22px;
+    opacity: 0; transition: opacity .25s;
+  }
+  .work-item:hover .work-item-overlay { opacity: 1; }
+
+  .work-item-label {
+    position: absolute; top: 14px; left: 14px;
+    font-family: var(--font-mono); font-size: 9px; letter-spacing: 1.5px;
+    text-transform: uppercase; color: var(--gold); background: rgba(8,7,6,0.8);
+    padding: 5px 10px; border: 1px solid rgba(212,168,71,0.3);
+    backdrop-filter: blur(4px);
+  }
+  .work-item-title { font-family: var(--font-display); font-size: 22px; letter-spacing: 1px; text-transform: uppercase; color: var(--white); }
+  .work-item-sub { font-family: var(--font-mono); font-size: 9px; letter-spacing: 1.5px; color: var(--off-white); text-transform: uppercase; margin-top: 4px; }
+
+  /* Placeholder visuals for items without real media */
+  .work-placeholder {
+    width:100%; height:100%; display:flex; align-items:center; justify-content:center;
+    background: linear-gradient(135deg, rgba(212,168,71,0.04) 0%, rgba(192,57,43,0.04) 100%);
+    position: relative; overflow: hidden;
+  }
+  .work-placeholder::before {
+    content: ''; position: absolute; inset: 0;
+    background: repeating-linear-gradient(45deg, rgba(212,168,71,0.03) 0px, rgba(212,168,71,0.03) 1px, transparent 1px, transparent 20px);
+  }
+  .work-placeholder-icon { font-family: var(--font-display); font-size: 80px; color: rgba(212,168,71,0.08); }
+
+  /* ═══════════ SERVICES ═══════════ */
+  #services { padding: 100px 60px; background: var(--bg); }
+  .services-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; margin-top: 50px; border: 1px solid var(--border); }
+  .service-item { padding: 44px 32px; border-right: 1px solid var(--border); position: relative; overflow: hidden; transition: background .25s; }
+  .service-item:last-child { border-right: none; }
+  .service-item:hover { background: rgba(212,168,71,0.03); }
+  .service-num { font-family: var(--font-display); font-size: 72px; color: rgba(212,168,71,0.04); position: absolute; top: 12px; right: 12px; line-height: 1; }
+  .service-icon { width: 44px; height: 44px; border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; margin-bottom: 22px; transition: border-color .2s, background .2s; }
+  .service-item:hover .service-icon { border-color: var(--gold); background: rgba(212,168,71,0.08); }
+  .service-icon svg { width: 20px; height: 20px; stroke: var(--gold); fill: none; }
+  .service-name { font-family: var(--font-display); font-size: 24px; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 12px; }
+  .service-desc { font-size: 12.5px; line-height: 1.8; color: var(--off-white); font-weight: 300; }
+  .service-tools { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 18px; }
+  .tool-tag { font-family: var(--font-mono); font-size: 9px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--off-white); border: 1px solid var(--border); padding: 4px 10px; transition: color .2s, border-color .2s; }
+  .service-item:hover .tool-tag { color: var(--gold); border-color: rgba(212,168,71,0.3); }
+
+  /* ═══════════ STRENGTHS ═══════════ */
+  #strengths { padding: 100px 60px; background: var(--bg2); }
+  .strengths-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-top: 50px; }
+  .strength-card { padding: 32px 24px; border: 1px solid var(--border); background: var(--bg3); position: relative; transition: border-color .2s, background .2s; overflow: hidden; }
+  .strength-card:hover { border-color: rgba(212,168,71,0.35); background: rgba(212,168,71,0.02); }
+  .strength-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px; background: var(--gold); transform: scaleX(0); transform-origin: left; transition: transform .3s ease; }
+  .strength-card:hover::before { transform: scaleX(1); }
+  .strength-icon { width: 40px; height: 40px; border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; margin-bottom: 18px; }
+  .strength-icon svg { width: 18px; height: 18px; stroke: var(--gold); fill: none; }
+  .strength-title { font-family: var(--font-display); font-size: 18px; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 8px; }
+  .strength-desc { font-size: 12px; line-height: 1.7; color: var(--off-white); font-weight: 300; }
+
+  /* ═══════════ TIMELINE ═══════════ */
+  #timeline { padding: 100px 60px; background: var(--bg); }
+  .timeline-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 60px; margin-top: 50px; }
+  .timeline-col-title { font-family: var(--font-display); font-size: 26px; letter-spacing: 2px; text-transform: uppercase; color: var(--gold); margin-bottom: 28px; display: flex; align-items: center; gap: 12px; }
+  .timeline-col-title svg { width: 20px; height: 20px; stroke: var(--gold); fill: none; }
+  .timeline-item { padding: 20px 22px; border: 1px solid var(--border); margin-bottom: 12px; position: relative; background: var(--bg2); transition: border-color .2s; }
+  .timeline-item:hover { border-color: rgba(212,168,71,0.35); }
+  .timeline-item::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: var(--gold); opacity: 0; transition: opacity .2s; }
+  .timeline-item:hover::before { opacity: 1; }
+  .timeline-year { font-family: var(--font-mono); font-size: 9px; letter-spacing: 2px; color: var(--gold); text-transform: uppercase; margin-bottom: 5px; }
+  .timeline-title { font-size: 13.5px; font-weight: 500; color: var(--white); margin-bottom: 3px; }
+  .timeline-sub { font-size: 12px; color: var(--off-white); font-weight: 300; }
+  .timeline-meta { font-family: var(--font-mono); font-size: 10px; color: rgba(212,168,71,0.6); margin-top: 5px; }
+
+  /* ═══════════ LANGUAGES ═══════════ */
+  #languages { padding: 80px 60px; background: var(--bg3); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+  .lang-row { display: flex; gap: 16px; margin-top: 36px; flex-wrap: wrap; }
+  .lang-card { flex: 1; min-width: 150px; padding: 26px 22px; border: 1px solid var(--border); background: var(--bg); text-align: center; transition: border-color .2s; }
+  .lang-card:hover { border-color: var(--gold); }
+  .lang-name { font-family: var(--font-display); font-size: 26px; letter-spacing: 2px; text-transform: uppercase; color: var(--white); }
+  .lang-level { font-family: var(--font-mono); font-size: 10px; letter-spacing: 2px; color: var(--off-white); margin-top: 5px; text-transform: uppercase; }
+  .lang-bar { height: 2px; background: var(--border); margin-top: 12px; border-radius: 1px; overflow: hidden; }
+  .lang-fill { height: 100%; background: var(--gold); border-radius: 1px; }
+
+  /* ═══════════ MARQUEE ═══════════ */
+  #clients { padding: 60px; background: var(--bg); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); overflow: hidden; }
+  .clients-label { font-family: var(--font-mono); font-size: 10px; letter-spacing: 3px; text-transform: uppercase; color: var(--off-white); text-align: center; margin-bottom: 32px; }
+  .clients-track { display: flex; gap: 56px; animation: marquee 18s linear infinite; width: max-content; }
+  @keyframes marquee { 0%{transform:translateX(0)} 100%{transform:translateX(-50%)} }
+  .client-logo { font-family: var(--font-display); font-size: 18px; letter-spacing: 4px; color: rgba(176,169,157,0.2); text-transform: uppercase; white-space: nowrap; }
+
+  /* ═══════════ CONTACT ═══════════ */
+  #contact { padding: 110px 60px; background: var(--bg3); position: relative; overflow: hidden; }
+  .contact-bg { position: absolute; inset: 0; background: radial-gradient(ellipse 50% 80% at 80% 50%, rgba(192,57,43,0.07) 0%, transparent 60%); }
+  .contact-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 80px; position: relative; z-index: 2; }
+  .contact-left p { font-size: 13.5px; line-height: 1.8; color: var(--off-white); font-weight: 300; margin-top: 16px; max-width: 380px; }
+  .contact-details { margin-top: 36px; display: flex; flex-direction: column; gap: 16px; }
+  .contact-detail { display: flex; align-items: flex-start; gap: 16px; padding-bottom: 16px; border-bottom: 1px solid var(--border); }
+  .detail-icon { width: 34px; height: 34px; border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 2px; }
+  .detail-icon svg { width: 14px; height: 14px; stroke: var(--gold); fill: none; }
+  .detail-label { font-family: var(--font-mono); font-size: 9px; letter-spacing: 2px; text-transform: uppercase; color: var(--off-white); margin-bottom: 3px; }
+  .detail-value { font-size: 13px; color: var(--white); }
+  .form-group { margin-bottom: 16px; }
+  .form-label { display: block; font-family: var(--font-mono); font-size: 10px; letter-spacing: 2px; text-transform: uppercase; color: var(--off-white); margin-bottom: 6px; }
+  .form-input, .form-textarea, .form-select { width: 100%; background: rgba(240,237,230,0.04); border: 1px solid var(--border); color: var(--white); font-family: var(--font-body); font-size: 13.5px; padding: 12px 14px; outline: none; transition: border-color .2s, background .2s; appearance: none; }
+  .form-input:focus, .form-textarea:focus, .form-select:focus { border-color: var(--gold); background: rgba(212,168,71,0.03); }
+  .form-input::placeholder, .form-textarea::placeholder { color: rgba(184,178,168,0.35); }
+  .form-textarea { height: 100px; resize: none; }
+  .form-select option { background: var(--bg3); }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .submit-btn { width: 100%; background: transparent; border: 1px solid var(--gold); color: var(--gold); font-family: var(--font-mono); font-size: 11px; letter-spacing: 3px; text-transform: uppercase; padding: 15px; cursor: pointer; transition: background .2s, color .2s; margin-top: 6px; display: flex; align-items: center; justify-content: center; gap: 12px; }
+  .submit-btn:hover { background: var(--gold); color: var(--bg); }
+  .submit-btn svg { width: 15px; height: 15px; stroke: currentColor; fill: none; }
+
+  /* ═══════════ FOOTER ═══════════ */
+  footer { padding: 32px 60px; background: var(--bg); border-top: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+  .footer-logo { font-family: var(--font-display); font-size: 17px; letter-spacing: 4px; color: var(--white); }
+  .footer-logo span { color: var(--gold); }
+  .footer-copy { font-family: var(--font-mono); font-size: 10px; letter-spacing: 1.5px; color: var(--off-white); }
+  .footer-socials { display: flex; gap: 12px; }
+  .social-link { width: 34px; height: 34px; border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; text-decoration: none; transition: border-color .2s, background .2s; }
+  .social-link:hover { border-color: var(--gold); background: rgba(212,168,71,0.08); }
+  .social-link svg { width: 14px; height: 14px; stroke: var(--off-white); fill: none; transition: stroke .15s; }
+  .social-link:hover svg { stroke: var(--gold); }
+
+  /* ═══════════ MODAL ═══════════ */
+  .modal-overlay { position: fixed; inset: 0; background: rgba(8,7,6,0.95); z-index: 1000; display: flex; align-items: center; justify-content: center; opacity: 0; pointer-events: none; transition: opacity .3s; }
+  .modal-overlay.open { opacity: 1; pointer-events: all; }
+  .modal-content { background: var(--bg3); border: 1px solid var(--border); padding: 50px; max-width: 620px; width: 90%; text-align: center; position: relative; }
+  .modal-close { position: absolute; top: 16px; right: 16px; width: 34px; height: 34px; border: 1px solid var(--border); background: none; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: border-color .2s; }
+  .modal-close:hover { border-color: var(--gold); }
+  .modal-close svg { width: 15px; height: 15px; stroke: var(--off-white); fill: none; }
+  .modal-icon { width: 72px; height: 72px; border: 1px solid var(--border); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 22px; }
+  .modal-icon svg { width: 32px; height: 32px; stroke: var(--gold); fill: none; }
+  .modal-title { font-family: var(--font-display); font-size: 36px; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 12px; }
+  .modal-desc { font-size: 13.5px; line-height: 1.7; color: var(--off-white); font-weight: 300; }
+
+  /* ═══════════ ANIMATIONS ═══════════ */
+  @keyframes fadeUp { from{opacity:0;transform:translateY(16px)} to{opacity:1;transform:translateY(0)} }
+  .fade-up { opacity: 0; animation: fadeUp .28s cubic-bezier(.25,.46,.45,.94) forwards; }
+  .delay-1{animation-delay:.02s}.delay-2{animation-delay:.07s}.delay-3{animation-delay:.12s}.delay-4{animation-delay:.17s}
+
+  /* GLITCH */
+  .glitch { position: relative; }
+  .glitch:hover::before,.glitch:hover::after { content: attr(data-text); position: absolute; top: 0; left: 0; font-family: var(--font-display); font-size: inherit; line-height: inherit; }
+  .glitch:hover::before { color: var(--red); animation: glitch1 .3s infinite; }
+  .glitch:hover::after { color: #00e5ff; animation: glitch2 .3s infinite; animation-delay: .05s; }
+  @keyframes glitch1 { 0%,100%{clip:rect(20px,900px,55px,0);transform:translate(-2px,0)} 50%{clip:rect(70px,900px,90px,0);transform:translate(2px,0)} }
+  @keyframes glitch2 { 0%,100%{clip:rect(40px,900px,80px,0);transform:translate(2px,0)} 50%{clip:rect(10px,900px,40px,0);transform:translate(-2px,0)} }
+
+  /* ═══════════ RESPONSIVE ═══════════ */
+  @media (max-width: 900px) {
+    nav { padding: 16px 20px; }
+    .nav-links { display: none; }
+    #hero { padding: 0 20px 60px; }
+    .hero-split { grid-template-columns: 1fr; }
+    .hero-visual { display: none; }
+    #about { padding: 70px 20px; }
+    .about-inner { grid-template-columns: 1fr; }
+    #skills { padding: 70px 20px; }
+    .skills-layout { grid-template-columns: 1fr; }
+
+    /* ── WORK SECTION MOBILE ── */
+    #work { padding: 60px 16px; }
+    .work-header { flex-direction: column; align-items: flex-start; gap: 14px; margin-bottom: 24px; }
+    .work-filter { flex-wrap: wrap; gap: 6px; }
+    .work-filter-btn { font-size: 9px; padding: 6px 12px; }
+
+    .work-bento {
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    /* Reset all desktop column/row/height overrides */
+    .work-item.w-large,
+    .work-item.w-tall,
+    .work-item.w-mid,
+    .work-item.w-mid2,
+    .work-item.w-wide,
+    .work-item.w-span4 {
+      grid-column: span 1;
+      grid-row: span 1;
+      height: auto;
+      aspect-ratio: 4/3;
+    }
+    /* Feature card full width */
+    .work-item.w-large {
+      grid-column: span 2;
+      aspect-ratio: 16/9;
+    }
+    /* img/video fill the card */
+    .work-item img,
+    .work-item video {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    /* placeholder fills too */
+    .work-item .work-placeholder {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+    /* Make relative positioning work for absolute children */
+    .work-item {
+      position: relative;
+    }
+    /* Always show overlay on mobile (no hover) */
+    .work-item-overlay {
+      opacity: 1;
+      background: linear-gradient(to top, rgba(8,7,6,0.88) 0%, transparent 55%);
+      padding: 10px;
+    }
+    .work-item-title { font-size: 13px; }
+    .work-item-sub { font-size: 7.5px; }
+    .work-item-label { font-size: 7.5px; padding: 3px 6px; top: 7px; left: 7px; }
+
+    #services { padding: 70px 20px; }
+    .services-grid { grid-template-columns: 1fr; }
+    .service-item { border-right: none; border-bottom: 1px solid var(--border); }
+    #strengths { padding: 70px 20px; }
+    .strengths-grid { grid-template-columns: 1fr 1fr; }
+    #timeline { padding: 70px 20px; }
+    .timeline-cols { grid-template-columns: 1fr; }
+    #contact { padding: 70px 20px; }
+    .contact-layout { grid-template-columns: 1fr; }
+    footer { flex-direction: column; gap: 18px; text-align: center; padding: 28px 20px; }
+  }
+
+  /* Extra small phones */
+  @media (max-width: 480px) {
+    .work-bento { grid-template-columns: 1fr; gap: 8px; }
+    .work-item.w-large,
+    .work-item.w-tall,
+    .work-item.w-mid,
+    .work-item.w-mid2,
+    .work-item.w-wide,
+    .work-item.w-span4 {
+      grid-column: span 1;
+      aspect-ratio: 16/9;
+      height: auto;
+    }
+    .about-stat-block { grid-template-columns: 1fr 1fr 1fr; }
+    .about-stat-num { font-size: 32px; }
+    .strengths-grid { grid-template-columns: 1fr; }
+    .skill-cards { grid-template-columns: 1fr; }
+    .form-row { grid-template-columns: 1fr; }
+    .info-grid { grid-template-columns: 1fr; }
+    #clients { padding: 40px 16px; }
+    #languages { padding: 60px 16px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="reelModal">
+  <div class="modal-content">
+    <button class="modal-close" onclick="closeModal()"><svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+    <div class="modal-icon"><svg viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg></div>
+    <div class="modal-title">Showreel 2025</div>
+    <p class="modal-desc">Praharsha's video editing & VFX showreel. Featuring motion graphics, compositing, color grading, and cinematic visual effects projects.</p>
+  </div>
+</div>
+
+<!-- NAV -->
+<nav>
+  <a href="#hero" class="nav-logo">B<span>.</span>PRAHARSHA</a>
+  <ul class="nav-links">
+    <li><a href="#about">About</a></li>
+    <li><a href="#skills">Skills</a></li>
+    <li><a href="#work">Work</a></li>
+    <li><a href="#services">Services</a></li>
+    <li><a href="#timeline">Journey</a></li>
+  </ul>
+  <a href="#contact" class="nav-cta">Hire Me</a>
+</nav>
+
+<!-- ═══════════ HERO ═══════════ -->
+<section id="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-grid"></div>
+  <div class="hero-noise"></div>
+  <div class="hero-number">VFX</div>
+
+  <div class="hero-split">
+    <!-- LEFT -->
+    <div class="hero-content">
+      <div class="hero-tag fade-up delay-1">Video Editor · VFX Artist · Animator</div>
+      <h1 class="hero-title fade-up delay-2">
+        <div class="glitch" data-text="BADUGU">BADUGU</div>
+        <div class="outline">PRAHARSHA</div>
+      </h1>
+      <p class="hero-desc fade-up delay-3">A passionate visual storyteller from Nuzvid, India — crafting cinematic worlds through VFX, motion design, and editorial mastery.</p>
+      <div class="avail-badge fade-up delay-3"><span class="avail-dot"></span>Available for projects — 2026</div>
+      <div class="hero-stats fade-up delay-4">
+        <div><div class="stat-num">21<span>y</span></div><div class="stat-label">Age</div></div>
+        <div><div class="stat-num">100<span>%</span></div><div class="stat-label">10th Score</div></div>
+        <div><div class="stat-num">3<span>+</span></div><div class="stat-label">Languages</div></div>
+      </div>
+    </div>
+
+    <!-- RIGHT -->
+    <div class="hero-visual">
+      <div class="hero-glow"></div>
+      <div class="hero-ring"></div>
+      <div class="hero-ring-2"></div>
+
+      <div class="hero-photo-wrap">
+        <div class="hero-corner-tag">VFX 2026</div>
+        <div class="hero-photo-frame">
+          <img src="photo.jpeg" alt="Badugu Praharsha" onerror="this.style.display='none';this.parentElement.style.background='linear-gradient(135deg,#1a1208 0%,#0d0b09 100%)';this.parentElement.innerHTML+='<div style=\'position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:Bebas Neue,sans-serif;font-size:80px;color:rgba(212,168,71,0.15);letter-spacing:6px;\'>BP</div>'">
+        </div>
+
+        <!-- Floating badges -->
+        <div class="tech-badge b1">
+          <svg viewBox="0 0 24 24"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg>VFX
+        </div>
+        <div class="tech-badge b2">
+          <svg viewBox="0 0 24 24"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>EDIT
+        </div>
+        <div class="tech-badge b3">
+          <svg viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>3D
+        </div>
+        <div class="tech-badge b4">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>MOTION
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="hero-scroll">Scroll down ↓</div>
+</section>
+
+<!-- ═══════════ ABOUT ═══════════ -->
+<section id="about">
+  <div class="section-label">01 — About Me</div>
+  <h2 class="section-title">The Artist Behind<br><span style="color:var(--gold)">The Frame.</span></h2>
+
+  <div class="about-inner">
+    <!-- Left: Bio + Info -->
+    <div class="about-left">
+      <div class="about-text">
+        <p>I'm <strong style="color:var(--white)">Badugu Praharsha</strong> — a self-driven video editor, VFX artist, and motion designer based in Nuzvid, Eluru District. My passion lies in transforming raw footage into compelling visual stories that captivate audiences.</p>
+        <p>With a positive attitude toward learning and quick adaptability, I thrive both independently and in collaborative environments. My journey spans healthcare and public service, giving me a unique perspective on storytelling and purpose-driven work.</p>
+      </div>
+      <div class="info-grid">
+        <div class="info-item"><div class="info-label">Full Name</div><div class="info-value">Badugu Praharsha</div></div>
+        <div class="info-item"><div class="info-label">Date of Birth</div><div class="info-value">20 August 2004</div></div>
+        <div class="info-item"><div class="info-label">Nationality</div><div class="info-value">Indian</div></div>
+        <div class="info-item"><div class="info-label">Location</div><div class="info-value">Nuzvid, Eluru Dist.</div></div>
+        <div class="info-item"><div class="info-label">Email</div><div class="info-value">aryanpraharsha2@gmail.com</div></div>
+        <div class="info-item"><div class="info-label">Phone</div><div class="info-value">+91 9502262336</div></div>
+      </div>
+    </div>
+
+    <!-- Right: Visual Stats + Tools -->
+    <div class="about-right">
+      <div class="about-visual-header">— At a Glance</div>
+      <div class="about-stat-block">
+        <div class="about-stat">
+          <div class="about-stat-num">5+</div>
+          <div class="about-stat-label">Tools Mastered</div>
+        </div>
+        <div class="about-stat">
+          <div class="about-stat-num">3</div>
+          <div class="about-stat-label">Languages</div>
+        </div>
+        <div class="about-stat">
+          <div class="about-stat-num">∞</div>
+          <div class="about-stat-label">Creative Drive</div>
+        </div>
+      </div>
+
+      <div class="about-tools-section">
+        <div class="about-tools-label">— Primary Tools</div>
+        <div class="tool-pills">
+          <span class="tool-pill">After Effects</span>
+          <span class="tool-pill">Premiere Pro</span>
+          <span class="tool-pill">DaVinci Resolve</span>
+          <span class="tool-pill">Nuke</span>
+          <span class="tool-pill">Cinema 4D</span>
+          <span class="tool-pill">Blender</span>
+          <span class="tool-pill">Mocha</span>
+          <span class="tool-pill">Silhouette</span>
+          <span class="tool-pill">3D Equalizer</span>
+          <span class="tool-pill">PF Track</span>
+        </div>
+      </div>
+
+      <div class="about-philosophy">
+        <div class="about-philosophy-label">— Creative Philosophy</div>
+        <p>"Every frame is a canvas. Every cut is a decision. I believe great visual storytelling lives at the intersection of technical precision and raw emotion."</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════ SKILLS ═══════════ -->
+<section id="skills">
+  <div class="section-label">02 — Expertise</div>
+  <h2 class="section-title">Skills &<br><span style="color:var(--gold)">Mastery.</span></h2>
+
+  <div class="skills-layout">
+    <!-- Left: Nav tabs -->
+    <div class="skills-intro">
+      <p>From compositing and camera tracking to cinematic color grading and 3D animation — a complete pipeline in one person.</p>
+      <div class="skill-categories">
+        <button class="skill-cat-tab active" onclick="switchSkillTab('vfx', this)">VFX & Compositing</button>
+        <button class="skill-cat-tab" onclick="switchSkillTab('edit', this)">Video Editing</button>
+        <button class="skill-cat-tab" onclick="switchSkillTab('3d', this)">3D & Animation</button>
+        <button class="skill-cat-tab" onclick="switchSkillTab('motion', this)">Motion & Design</button>
+      </div>
+    </div>
+
+    <!-- Right: Skill cards -->
+    <div class="skills-right">
+      <!-- VFX -->
+      <div class="skills-category-block active" id="tab-vfx">
+        <div class="skills-cat-title">VFX & <span>Compositing</span></div>
+        <div class="skill-cards">
+          <div class="skill-card">
+            <span class="skill-card-name">Adobe After Effects</span>
+            <span class="skill-card-cat">Motion VFX · Compositing</span>
+            <div class="skill-bar-wrap"><div class="skill-bar" style="width:90%"></div></div>
+            <div class="skill-level">Advanced · 90%</div>
+          </div>
+          <div class="skill-card">
+            <span class="skill-card-name">Foundry Nuke</span>
+            <span class="skill-card-cat">Node-based Compositing</span>
+            <div class="skill-bar-wrap"><div class="skill-bar" style="width:75%"></div></div>
+            <div class="skill-level">Proficient · 75%</div>
+          </div>
+          <div class="skill-card">
+            <span class="skill-card-name">Mocha Pro</span>
+            <span class="skill-card-cat">Planar Tracking</span>
+            <div class="skill-bar-wrap"><div class="skill-bar" style="width:80%"></div></div>
+            <div class="skill-level">Proficient · 80%</div>
+          </div>
+          <div class="skill-card">
+            <span class="skill-card-name">Silhouette</span>
+            <span class="skill-card-cat">Rotoscoping & Paint</span>
+            <div class="skill-bar-wrap"><div class="skill-bar" style="width:70%"></div></div>
+            <div class="skill-level">Intermediate · 70%</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- EDIT -->
+      <div class="skills-category-block" id="tab-edit">
+        <div class="skills-cat-title">Video <span>Editing</span></div>
+        <div class="skill-cards">
+          <div class="skill-card">
+            <span class="skill-card-name">Adobe Premiere Pro</span>
+            <span class="skill-card-cat">NLE · Narrative Cutting</span>
+            <div class="skill-bar-wrap"><div class="skill-bar" style="width:92%"></div></div>
+            <div class="skill-level">Advanced · 92%</div>
+          </div>
+          <div class="skill-card">
+            <span class="skill-card-name">DaVinci Resolve</span>
+            <span class="skill-card-cat">Color Grading · Editing</span>
+            <div class="skill-bar-wrap"><div class="skill-bar" style="width:85%"></div></div>
+            <div class="skill-level">Advanced · 85%</div>
+          </div>
+          <div class="skill-card">
+            <span class="skill-card-name">Final Cut Pro</span>
+            <span class="skill-card-cat">Fast Editing Workflows</span>
+            <div class="skill-bar-wrap"><div class="skill-bar" style="width:65%"></div></div>
+            <div class="skill-level">Intermediate · 65%</div>
+          </div>
+          <div class="skill-card">
+            <span class="skill-card-name">Sound Design</span>
+            <span class="skill-card-cat">Audio Mixing & SFX</span>
+            <div class="skill-bar-wrap"><div class="skill-bar" style="width:70%"></div></div>
+            <div class="skill-level">Intermediate · 70%</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3D -->
+      <div class="skills-category-block" id="tab-3d">
+        <div class="skills-cat-title">3D & <span>Animation</span></div>
+        <div class="skill-cards">
+          <div class="skill-card">
+            <span class="skill-card-name">Cinema 4D</span>
+            <span class="skill-card-cat">3D Modeling · Animation</span>
+            <div class="skill-bar-wrap"><div class="skill-bar" style="width:78%"></div></div>
+            <div class="skill-level">Proficient · 78%</div>
+          </div>
+          <div class="skill-card">
+            <span class="skill-card-name">Blender</span>
+            <span class="skill-card-cat">3D · Simulation · Render</span>
+            <div class="skill-bar-wrap"><div class="skill-bar" style="width:72%"></div></div>
+            <div class="skill-level">Proficient · 72%</div>
+          </div>
+          <div class="skill-card">
+            <span class="skill-card-name">3D Equalizer</span>
+            <span class="skill-card-cat">Camera Tracking</span>
+            <div class="skill-bar-wrap"><div class="skill-bar" style="width:68%"></div></div>
+            <div class="skill-level">Intermediate · 68%</div>
+          </div>
+          <div class="skill-card">
+            <span class="skill-card-name">PF Track</span>
+            <span class="skill-card-cat">Match Moving</span>
+            <div class="skill-bar-wrap"><div class="skill-bar" style="width:65%"></div></div>
+            <div class="skill-level">Intermediate · 65%</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- MOTION -->
+      <div class="skills-category-block" id="tab-motion">
+        <div class="skills-cat-title">Motion & <span>Design</span></div>
+        <div class="skill-cards">
+          <div class="skill-card">
+            <span class="skill-card-name">Motion Graphics</span>
+            <span class="skill-card-cat">Kinetic Typography · UI</span>
+            <div class="skill-bar-wrap"><div class="skill-bar" style="width:85%"></div></div>
+            <div class="skill-level">Advanced · 85%</div>
+          </div>
+          <div class="skill-card">
+            <span class="skill-card-name">Adobe Photoshop</span>
+            <span class="skill-card-cat">Photo Compositing</span>
+            <div class="skill-bar-wrap"><div class="skill-bar" style="width:80%"></div></div>
+            <div class="skill-level">Proficient · 80%</div>
+          </div>
+          <div class="skill-card">
+            <span class="skill-card-name">Adobe Illustrator</span>
+            <span class="skill-card-cat">Vector Design</span>
+            <div class="skill-bar-wrap"><div class="skill-bar" style="width:65%"></div></div>
+            <div class="skill-level">Intermediate · 65%</div>
+          </div>
+          <div class="skill-card">
+            <span class="skill-card-name">Color Grading</span>
+            <span class="skill-card-cat">LUT Design · DaVinci</span>
+            <div class="skill-bar-wrap"><div class="skill-bar" style="width:82%"></div></div>
+            <div class="skill-level">Advanced · 82%</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════ WORK ═══════════ -->
+<section id="work">
+  <div class="work-header">
+    <div>
+      <div class="section-label">03 — Portfolio</div>
+      <h2 class="section-title">My <span class="work-highlight">Work.</span></h2>
+    </div>
+    <div class="work-filter">
+      <button class="work-filter-btn active">All</button>
+      <button class="work-filter-btn">VFX</button>
+      <button class="work-filter-btn">Edit</button>
+      <button class="work-filter-btn">3D</button>
+    </div>
+  </div>
+
+  <div class="work-bento">
+    <!-- Large: VFX showcase -->
+    <div class="work-item w-large">
+      <img src="photo2.png" alt="VFX Project" onerror="this.style.display='none'">
+      <div class="work-placeholder" style="position:absolute;inset:0;" id="ph1">
+        <div style="text-align:center;position:relative;z-index:1;">
+          <div style="font-family:'Bebas Neue',sans-serif;font-size:14px;letter-spacing:4px;color:rgba(212,168,71,0.5);margin-bottom:12px;">CINEMATIC VFX</div>
+          <svg width="60" height="60" viewBox="0 0 24 24" style="stroke:rgba(212,168,71,0.2);fill:none;stroke-width:1"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg>
+        </div>
+      </div>
+      <div class="work-item-label">VFX Compositing</div>
+      <div class="work-item-overlay">
+        <div class="work-item-title">Cinematic VFX</div>
+        <div class="work-item-sub">After Effects · Nuke · Compositing</div>
+      </div>
+    </div>
+
+    <!-- Tall: Color project -->
+    <div class="work-item w-tall">
+      <img src="project-1.jpeg" alt="Color Grade" onerror="this.style.display='none'">
+      <div class="work-placeholder" style="position:absolute;inset:0;" id="ph2">
+        <div style="text-align:center;position:relative;z-index:1;">
+          <div style="font-family:'Bebas Neue',sans-serif;font-size:14px;letter-spacing:4px;color:rgba(212,168,71,0.5);margin-bottom:12px;">COLOR GRADE</div>
+          <svg width="60" height="60" viewBox="0 0 24 24" style="stroke:rgba(212,168,71,0.2);fill:none;stroke-width:1"><circle cx="12" cy="12" r="10"/><path d="M12 2v20M2 12h20"/></svg>
+        </div>
+      </div>
+      <div class="work-item-label">Color Grading</div>
+      <div class="work-item-overlay">
+        <div class="work-item-title">Color Master</div>
+        <div class="work-item-sub">DaVinci Resolve · LUT Design</div>
+      </div>
+    </div>
+
+    <!-- Mid: Editing Reel -->
+    <div class="work-item w-mid">
+      <video muted loop id="workVideo">
+        <source src="video-1.mp4" type="video/mp4">
+      </video>
+      <div class="work-placeholder" style="position:absolute;inset:0;" id="ph3">
+        <div style="text-align:center;position:relative;z-index:1;">
+          <svg width="44" height="44" viewBox="0 0 24 24" style="stroke:rgba(212,168,71,0.3);fill:none;stroke-width:1"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+          <div style="font-family:'Space Mono',monospace;font-size:9px;letter-spacing:2px;color:rgba(212,168,71,0.4);margin-top:8px;text-transform:uppercase">Editing Reel</div>
+        </div>
+      </div>
+      <div class="work-item-label">Video Edit</div>
+      <div class="work-item-overlay">
+        <div class="work-item-title">Editing Reel</div>
+        <div class="work-item-sub">Premiere Pro · Narrative</div>
+      </div>
+    </div>
+
+    <!-- Mid: Transitions -->
+    <div class="work-item w-mid">
+      <img src="photo3.png" alt="Transitions" onerror="this.style.display='none'">
+      <div class="work-placeholder" style="position:absolute;inset:0;" id="ph4">
+        <div style="text-align:center;position:relative;z-index:1;">
+          <svg width="44" height="44" viewBox="0 0 24 24" style="stroke:rgba(212,168,71,0.3);fill:none;stroke-width:1"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+          <div style="font-family:'Space Mono',monospace;font-size:9px;letter-spacing:2px;color:rgba(212,168,71,0.4);margin-top:8px;text-transform:uppercase">Transitions</div>
+        </div>
+      </div>
+      <div class="work-item-label">Motion Design</div>
+      <div class="work-item-overlay">
+        <div class="work-item-title">Transitions</div>
+        <div class="work-item-sub">After Effects · Motion</div>
+      </div>
+    </div>
+
+    <!-- Wide: Motion Banner -->
+    <div class="work-item w-mid w-span4">
+        <img src="truck.png" alt="Transitions" onerror="this.style.display='none'">
+      <div class="work-placeholder" style="position:absolute;inset:0;">
+        <div style="text-align:center;position:relative;z-index:1;width:100%;">
+          <div style="font-family:'Bebas Neue',sans-serif;font-size:clamp(24px,3vw,44px);letter-spacing:8px;color:rgba(212,168,71,0.12);white-space:nowrap;">MOTION GRAPHICS · VISUAL EFFECTS · 3D ANIMATION</div>
+        </div>
+      </div>
+      <div class="work-item-label">3D Animation</div>
+      <div class="work-item-overlay">
+        <div class="work-item-title">3D Animation Showreel</div>
+        <div class="work-item-sub">Cinema 4D · Blender · Octane</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════ SERVICES ═══════════ -->
+<section id="services">
+  <div class="section-label">04 — What I Do</div>
+  <h2 class="section-title">Services &<br><span style="color:var(--gold)">Expertise.</span></h2>
+  <div class="services-grid">
+    <div class="service-item">
+      <div class="service-num">01</div>
+      <div class="service-icon"><svg viewBox="0 0 24 24" stroke-width="1.5"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg></div>
+      <div class="service-name">Visual Effects</div>
+      <p class="service-desc">Seamless VFX integration — from green screen compositing and particle simulations to full digital environments and cinematic enhancements.</p>
+      <div class="service-tools"><span class="tool-tag">After Effects</span><span class="tool-tag">Nuke</span><span class="tool-tag">Mocha Pro</span></div>
+    </div>
+    <div class="service-item">
+      <div class="service-num">02</div>
+      <div class="service-icon"><svg viewBox="0 0 24 24" stroke-width="1.5"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg></div>
+      <div class="service-name">Video Editing</div>
+      <p class="service-desc">Precision cuts, narrative pacing, and cinematic rhythm — turning raw footage into polished stories for any screen or platform.</p>
+      <div class="service-tools"><span class="tool-tag">Premiere Pro</span><span class="tool-tag">DaVinci</span><span class="tool-tag">Final Cut</span></div>
+    </div>
+    <div class="service-item">
+      <div class="service-num">03</div>
+      <div class="service-icon"><svg viewBox="0 0 24 24" stroke-width="1.5"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg></div>
+      <div class="service-name">3D Animation</div>
+      <p class="service-desc">Character animation, product visualizations, and motion graphics — built in 3D with cinematic lighting and render quality.</p>
+      <div class="service-tools"><span class="tool-tag">Cinema 4D</span><span class="tool-tag">Blender</span><span class="tool-tag">Octane</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════ STRENGTHS ═══════════ -->
+<section id="strengths">
+  <div class="section-label">05 — Core Qualities</div>
+  <h2 class="section-title">What Drives<br><span style="color:var(--gold)">Me.</span></h2>
+  <div class="strengths-grid">
+    <div class="strength-card">
+      <div class="strength-icon"><svg viewBox="0 0 24 24" stroke-width="1.5"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg></div>
+      <div class="strength-title">Self-Motivated</div>
+      <p class="strength-desc">I push myself to grow every single day — driven by curiosity and the relentless desire to create better work.</p>
+    </div>
+    <div class="strength-card">
+      <div class="strength-icon"><svg viewBox="0 0 24 24" stroke-width="1.5"><path d="M12 2a10 10 0 1 0 0 20A10 10 0 0 0 12 2z"/><path d="M12 8v4l3 3"/></svg></div>
+      <div class="strength-title">Quick Adapter</div>
+      <p class="strength-desc">New tools, new workflows, new challenges — I adapt fast and hit the ground running in any production environment.</p>
+    </div>
+    <div class="strength-card">
+      <div class="strength-icon"><svg viewBox="0 0 24 24" stroke-width="1.5"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></div>
+      <div class="strength-title">Team Player</div>
+      <p class="strength-desc">Collaborative by nature — I bring positive energy to every team while also being fully capable of working independently.</p>
+    </div>
+    <div class="strength-card">
+      <div class="strength-icon"><svg viewBox="0 0 24 24" stroke-width="1.5"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg></div>
+      <div class="strength-title">Always Learning</div>
+      <p class="strength-desc">A positive attitude toward every new skill or concept — I embrace learning as the foundation of all creative growth.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════ TIMELINE ═══════════ -->
+<section id="timeline">
+  <div class="section-label">06 — Journey</div>
+  <h2 class="section-title">Education &<br><span style="color:var(--gold)">Experience.</span></h2>
+  <div class="timeline-cols">
+    <div>
+      <div class="timeline-col-title"><svg viewBox="0 0 24 24" stroke-width="1.5"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>Education</div>
+      <div class="timeline-item">
+        <div class="timeline-year">2020 — SSC (10th Standard)</div>
+        <div class="timeline-title">Secondary School Certificate</div>
+        <div class="timeline-sub">Kumar Public School</div>
+        <div class="timeline-meta">Score: 100% — Academic Excellence</div>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-year">2022 — Intermediate (10+2)</div>
+        <div class="timeline-title">Higher Secondary Education</div>
+        <div class="timeline-sub">Sri Siddhartha Junior College, Nuzvid</div>
+        <div class="timeline-meta">Percentage: 47%</div>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-year">2024 — Bachelor's Degree</div>
+        <div class="timeline-title">Bachelor's Degree (Discontinued)</div>
+        <div class="timeline-sub">KBN College, Krishna University</div>
+        <div class="timeline-meta">Pursuing creative career in VFX & Film</div>
+      </div>
+    </div>
+    <div>
+      <div class="timeline-col-title"><svg viewBox="0 0 24 24" stroke-width="1.5"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>Experience</div>
+      <div class="timeline-item">
+        <div class="timeline-year">6 Months — Healthcare</div>
+        <div class="timeline-title">Staff — Harni Hospital</div>
+        <div class="timeline-sub">Healthcare & Patient Relations</div>
+        <div class="timeline-meta">Developed communication & service skills</div>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-year">4 Months — Government</div>
+        <div class="timeline-title">ABPM — India Post Office</div>
+        <div class="timeline-sub">Assistant Branch Post Master</div>
+        <div class="timeline-meta">Public service, data management & operations</div>
+      </div>
+      <div class="timeline-item" style="border-color: rgba(212,168,71,0.35); background: rgba(212,168,71,0.02);">
+        <div class="timeline-year">2025 — Present</div>
+        <div class="timeline-title" style="color: var(--gold);">Freelance VFX & Video Editor</div>
+        <div class="timeline-sub">Creative Media Production</div>
+        <div class="timeline-meta">Open to full-time & freelance projects</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════ LANGUAGES ═══════════ -->
+<section id="languages">
+  <div class="section-label">07 — Languages Known</div>
+  <h2 class="section-title">I <span style="color:var(--gold)">Speak.</span></h2>
+  <div class="lang-row">
+    <div class="lang-card">
+      <div class="lang-name">Telugu</div>
+      <div class="lang-level">Native Language</div>
+      <div class="lang-bar"><div class="lang-fill" style="width:100%"></div></div>
+    </div>
+    <div class="lang-card">
+      <div class="lang-name">English</div>
+      <div class="lang-level">Professional Proficiency</div>
+      <div class="lang-bar"><div class="lang-fill" style="width:75%"></div></div>
+    </div>
+    <div class="lang-card">
+      <div class="lang-name" style="color:var(--off-white)">Hindi</div>
+      <div class="lang-level">Basic Understanding</div>
+      <div class="lang-bar"><div class="lang-fill" style="width:30%; opacity:0.4"></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════ MARQUEE ═══════════ -->
+<section id="clients">
+  <div class="clients-label">Skills & Tools I Work With</div>
+  <div style="overflow:hidden">
+    <div class="clients-track">
+      <span class="client-logo">After Effects</span>
+      <span class="client-logo">Premiere Pro</span>
+      <span class="client-logo">DaVinci Resolve</span>
+      <span class="client-logo">Cinema 4D</span>
+      <span class="client-logo">Blender</span>
+      <span class="client-logo">Nuke</span>
+      <span class="client-logo">Houdini</span>
+      <span class="client-logo">Mocha Pro</span>
+      <span class="client-logo">Photoshop</span>
+      <span class="client-logo">Illustrator</span>
+      <span class="client-logo">After Effects</span>
+      <span class="client-logo">Premiere Pro</span>
+      <span class="client-logo">DaVinci Resolve</span>
+      <span class="client-logo">Cinema 4D</span>
+      <span class="client-logo">Blender</span>
+      <span class="client-logo">Nuke</span>
+      <span class="client-logo">Houdini</span>
+      <span class="client-logo">Mocha Pro</span>
+      <span class="client-logo">Photoshop</span>
+      <span class="client-logo">Illustrator</span>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════ CONTACT ═══════════ -->
+<section id="contact">
+  <div class="contact-bg"></div>
+  <div class="contact-layout">
+    <div class="contact-left">
+      <div class="section-label">08 — Get In Touch</div>
+      <h2 class="section-title">Let's Create<br>Something<br><span style="color:var(--gold)">Epic.</span></h2>
+      <p>Have a project in mind? Looking for a dedicated VFX artist or video editor? I'm based in Nuzvid and open to remote and on-site projects across India and beyond.</p>
+      <div class="avail-badge" style="margin-top:14px"><span class="avail-dot"></span>Currently accepting new projects</div>
+      <div class="contact-details">
+        <div class="contact-detail">
+          <div class="detail-icon"><svg viewBox="0 0 24 24" stroke-width="1.5"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg></div>
+          <div><div class="detail-label">Email</div><div class="detail-value">aryanpraharsha2@gmail.com</div></div>
+        </div>
+        <div class="contact-detail">
+          <div class="detail-icon"><svg viewBox="0 0 24 24" stroke-width="1.5"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12 19.79 19.79 0 0 1 1.61 3.18 2 2 0 0 1 3.6 1h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 8.6a16 16 0 0 0 6 6l.91-.91a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg></div>
+          <div><div class="detail-label">Phone</div><div class="detail-value">+91 9502262336</div></div>
+        </div>
+        <div class="contact-detail">
+          <div class="detail-icon"><svg viewBox="0 0 24 24" stroke-width="1.5"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg></div>
+          <div><div class="detail-label">Location</div><div class="detail-value">Krishna Vilas Colony, Nuzvid<br>Eluru District – 521201, AP</div></div>
+        </div>
+      </div>
+    </div>
+    <div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Your Name</label><input type="text" class="form-input" placeholder="John Doe"></div>
+        <div class="form-group"><label class="form-label">Email</label><input type="email" class="form-input" placeholder="john@studio.com"></div>
+      </div>
+      <div class="form-group"><label class="form-label">Project Type</label>
+        <select class="form-select">
+          <option value="">Select a service...</option>
+          <option>Visual Effects (VFX)</option>
+          <option>Video Editing</option>
+          <option>3D Animation</option>
+          <option>Motion Graphics</option>
+          <option>Color Grading</option>
+          <option>Full Production</option>
+        </select>
+      </div>
+      <div class="form-group"><label class="form-label">Budget Range</label>
+        <select class="form-select">
+          <option value="">Select budget...</option>
+          <option>Under ₹10,000</option>
+          <option>₹10,000 – ₹50,000</option>
+          <option>₹50,000 – ₹1,00,000</option>
+          <option>₹1,00,000+</option>
+        </select>
+      </div>
+      <div class="form-group"><label class="form-label">Project Details</label><textarea class="form-textarea" placeholder="Tell me about your project, timeline, and creative vision..."></textarea></div>
+      <button class="submit-btn" onclick="handleSubmit()">
+        Send Message
+        <svg viewBox="0 0 24 24" stroke-width="1.5"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+      </button>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════ FOOTER ═══════════ -->
+<footer>
+  <div class="footer-logo">B<span>.</span>PRAHARSHA</div>
+  <div class="footer-copy">© 2026 Badugu Praharsha. All rights reserved. · Nuzvid, AP</div>
+  <div class="footer-socials">
+    <a href="#" class="social-link" title="Instagram"><svg viewBox="0 0 24 24" stroke-width="1.5"><rect x="2" y="2" width="20" height="20" rx="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg></a>
+    <a href="#" class="social-link" title="LinkedIn"><svg viewBox="0 0 24 24" stroke-width="1.5"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-4 0v7h-4v-7a6 6 0 0 1 6-6z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/></svg></a>
+    <a href="#" class="social-link" title="YouTube"><svg viewBox="0 0 24 24" stroke-width="1.5"><path d="M22.54 6.42a2.78 2.78 0 0 0-1.95-1.96C18.88 4 12 4 12 4s-6.88 0-8.59.46a2.78 2.78 0 0 0-1.95 1.96A29 29 0 0 0 1 12a29 29 0 0 0 .46 5.58A2.78 2.78 0 0 0 3.41 19.6C5.12 20 12 20 12 20s6.88 0 8.59-.46a2.78 2.78 0 0 0 1.95-1.95A29 29 0 0 0 23 12a29 29 0 0 0-.46-5.58z"/><polygon points="9.75 15.02 15.5 12 9.75 8.98 9.75 15.02"/></svg></a>
+    <a href="mailto:aryanpraharsha2@gmail.com" class="social-link" title="Email"><svg viewBox="0 0 24 24" stroke-width="1.5"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg></a>
+  </div>
+</footer>
+
+<script>
+  /* ─── CURSOR ─── */
+  const cursor = document.getElementById('cursor');
+  const ring = document.getElementById('cursorRing');
+  let mx=0,my=0,rx=0,ry=0;
+  document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;cursor.style.left=mx+'px';cursor.style.top=my+'px';});
+  (function loop(){rx+=(mx-rx)*.14;ry+=(my-ry)*.14;ring.style.left=rx+'px';ring.style.top=ry+'px';requestAnimationFrame(loop);})();
+  document.querySelectorAll('a,button,.work-item,.service-item,.strength-card,.timeline-item,.lang-card,.skill-card').forEach(el=>{
+    el.addEventListener('mouseenter',()=>{cursor.classList.add('hover');ring.classList.add('hover');});
+    el.addEventListener('mouseleave',()=>{cursor.classList.remove('hover');ring.classList.remove('hover');});
+  });
+
+  /* ─── MODAL ─── */
+  function openModal(){document.getElementById('reelModal').classList.add('open');}
+  function closeModal(){document.getElementById('reelModal').classList.remove('open');}
+  document.getElementById('reelModal').addEventListener('click',function(e){if(e.target===this)closeModal();});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal();});
+
+  /* ─── SUBMIT ─── */
+  function handleSubmit(){
+    const btn=document.querySelector('.submit-btn');
+    btn.textContent='✓ Message Sent!';
+    btn.style.background='var(--gold)';btn.style.color='var(--bg)';
+    setTimeout(()=>{btn.innerHTML='Send Message <svg viewBox="0 0 24 24" style="width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:1.5"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>';btn.style.background='';btn.style.color='';},3000);
+  }
+
+  /* ─── SCROLL REVEAL ─── */
+  const obs=new IntersectionObserver(entries=>{
+    entries.forEach(e=>{
+      if(e.isIntersecting){
+        e.target.style.opacity='1';
+        e.target.style.transform='translateY(0)';
+        obs.unobserve(e.target);
+      }
+    });
+  },{threshold:0.05});
+  document.querySelectorAll('.service-item,.strength-card,.timeline-item,.skill-card,.info-item,.lang-card,.work-item,.about-stat,.tool-pill').forEach((el,i)=>{
+    el.style.opacity='0';
+    el.style.transform='translateY(14px)';
+    el.style.transition=`opacity .22s ease ${i*.03}s, transform .22s ease ${i*.03}s`;
+    obs.observe(el);
+  });
+
+  /* ─── PARALLAX ─── */
+  window.addEventListener('scroll',()=>{
+    const y=window.scrollY;
+    const hb=document.querySelector('.hero-bg');
+    const hn=document.querySelector('.hero-number');
+    if(hb)hb.style.transform=`translateY(${y*.25}px)`;
+    if(hn)hn.style.transform=`translateY(${y*.12}px)`;
+  });
+
+  /* ─── SKILL TABS ─── */
+  function switchSkillTab(id, btn) {
+    document.querySelectorAll('.skills-category-block').forEach(b=>b.classList.remove('active'));
+    document.querySelectorAll('.skill-cat-tab').forEach(b=>b.classList.remove('active'));
+    document.getElementById('tab-'+id).classList.add('active');
+    btn.classList.add('active');
+    // Animate bars in new tab
+    document.querySelectorAll('#tab-'+id+' .skill-bar').forEach(bar=>{
+      const w = bar.style.width;
+      bar.style.width='0';
+      setTimeout(()=>{ bar.style.width=w; },50);
+    });
+  }
+
+  /* ─── WORK FILTER (visual only) ─── */
+  document.querySelectorAll('.work-filter-btn').forEach(btn=>{
+    btn.addEventListener('click',()=>{
+      document.querySelectorAll('.work-filter-btn').forEach(b=>b.classList.remove('active'));
+      btn.classList.add('active');
+    });
+  });
+
+  /* ─── VIDEO HOVER PLAY ─── */
+  document.querySelectorAll('.work-item').forEach(item=>{
+    const vid = item.querySelector('video');
+    if(vid){
+      item.addEventListener('mouseenter',()=>vid.play());
+      item.addEventListener('mouseleave',()=>vid.pause());
+    }
+  });
+
+  /* ─── ANIMATE SKILL BARS ON LOAD ─── */
+  document.querySelectorAll('#tab-vfx .skill-bar').forEach(bar=>{
+    const w = bar.style.width;
+    bar.style.width = '0';
+    setTimeout(()=>{ bar.style.width = w; bar.style.transition = 'width .7s ease'; }, 300);
+  });
+</script>
+</body>
+</html>
